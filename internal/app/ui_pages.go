@@ -531,6 +531,9 @@ func (a *app) trackRowsGrouped(c *ui.Context, tracks []netease.Track, groups []a
 				if tr.Explicit() {
 					explicitBadge(c, p.muted, p.bg, 13)
 				}
+				if tr.IsCover() {
+					coverBadge(c, tr, p.muted)
+				}
 				if !tr.Playable() {
 					ui.Text(c, "VIP").FontSize(9).FontWeight(800).TextColor(p.accent).Padding(0, 4).Radius(3).Border(1, p.accent.Alpha(0.6))
 				}

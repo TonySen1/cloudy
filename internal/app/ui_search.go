@@ -126,8 +126,13 @@ func (a *app) searchPage(c *ui.Context) {
 			a.trackSkeleton(c, a.pageShimmer(c), true, header)
 			return
 		}
-		a.trackRows(c, d.res.Songs, true, header, func(c *ui.Context) {
+		songs, _ := a.searchSongs(d)
+		a.trackRows(c, songs, true, header, func(c *ui.Context) {
 			a.pageFoot(c, &d.page, more)
+			if d.page.loaded && len(songs) == 0 && len(d.res.Songs) > 0 {
+				a.empty(c, "找到的都是翻唱")
+				return
+			}
 			a.searchEmpty(c, d)
 		})
 		return
@@ -168,6 +173,40 @@ func (a *app) searchPage(c *ui.Context) {
 	})
 }
 
+// searchSongs are the songs a search found, less the covers while the
+// listener hides them, and how many covers that left out.
+func (a *app) searchSongs(d *searchData) (songs []netease.Track, hidden int) {
+	if !a.settings.HideCovers {
+		return d.res.Songs, 0
+	}
+	songs = make([]netease.Track, 0, len(d.res.Songs))
+	for _, tr := range d.res.Songs {
+		if tr.IsCover() {
+			hidden++
+			continue
+		}
+		songs = append(songs, tr)
+	}
+	return songs, hidden
+}
+
+// hideCoversButton turns hiding covers from a search's songs on and off,
+// for every search after (#484): lit in the accent, as a choice made, while
+// on; the same size either way, so that nothing beside it moves.
+func (a *app) hideCoversButton(c *ui.Context) {
+	p := a.pal
+	bg, fg := p.hover.Over(p.bg), p.text
+	if a.settings.HideCovers {
+		bg, fg = p.accent.Alpha(0.14).Over(p.bg), p.accent
+	}
+	b := pillButton(c.Key("hide-covers"), nil, "屏蔽翻唱", bg, fg).Tooltip("不显示网易云标为翻唱的歌")
+	b.TextColor(b.AnimateColor("fg", fg, motionHover))
+	if b.Clicked() {
+		a.settings.HideCovers = !a.settings.HideCovers
+		a.settings.save()
+	}
+}
+
 func (a *app) searchEmpty(c *ui.Context, d *searchData) {
 	if d.page.loaded && d.res.Len() == 0 {
 		a.empty(c, "没有找到相关结果")
@@ -185,6 +224,9 @@ func (a *app) searchHeader(c *ui.Context, d *searchData) {
 			at = i
 			if d.page.loaded {
 				sub = fmt.Sprintf("搜索 · 找到 %d %s", d.res.Total, k.unit)
+				if _, hidden := a.searchSongs(d); r.kind == netease.SearchSongs && hidden > 0 {
+					sub += fmt.Sprintf("，已屏蔽 %d 首翻唱", hidden)
+				}
 			}
 		}
 	}
@@ -200,7 +242,12 @@ func (a *app) searchHeader(c *ui.Context, d *searchData) {
 		}
 		if r.kind == netease.SearchSongs && len(d.res.Songs) > 0 {
 			ui.Spacer(c)
-			a.batchEntry(c)
+			ui.Row(c).Gap(10).Children(func() {
+				if !a.songsBatchActive() {
+					a.hideCoversButton(c)
+				}
+				a.batchEntry(c)
+			})
 		}
 	})
 }

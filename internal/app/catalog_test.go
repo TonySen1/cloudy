@@ -748,3 +748,41 @@ func TestCatalogFrameBudget(t *testing.T) {
 		}
 	}
 }
+
+// Hiding covers leaves out of a search's songs those NetEase marks covers,
+// says how many, and stays for the searches after; shown, a cover is marked
+// as one (#484).
+func TestSearchHidesCovers(t *testing.T) {
+	fakeSearch(t)
+	a := newTestApp()
+	a.settings = defaultSettings()
+	r := route{page: pageSearch, query: "晴天", kind: netease.SearchSongs}
+	a.searches[r] = &searchData{
+		res: netease.SearchResult{Songs: []netease.Track{
+			{ID: 1, Name: "晴天 (钢琴版)", OriginCoverType: 2, Origin: &netease.OriginSong{Name: "晴天", Artists: []struct {
+				Name string `json:"name"`
+			}{{Name: "周杰伦"}}}},
+			{ID: 2, Name: "可惜不是你", OriginCoverType: 1},
+		}, Total: 2},
+		page: paged{loaded: true},
+	}
+	a.open(r)
+	tt := ui.NewTester(a.view, 1200, 800)
+	tt.Frame()
+	if _, ok := tt.Find("翻唱，原唱：周杰伦《晴天》"); !ok || !tt.HasText("晴天 (钢琴版)") {
+		t.Fatal("the cover doesn't show as one")
+	}
+	if err := tt.Click("屏蔽翻唱"); err != nil {
+		t.Fatal(err)
+	}
+	tt.Frame()
+	if !a.settings.HideCovers {
+		t.Fatal("hiding covers wasn't kept")
+	}
+	if tt.HasText("晴天 (钢琴版)") || !tt.HasText("可惜不是你") {
+		t.Error("the cover still shows, or the original went with it")
+	}
+	if !tt.HasText("搜索 · 找到 2 首单曲，已屏蔽 1 首翻唱") {
+		t.Error("the page doesn't say a cover was hidden")
+	}
+}
