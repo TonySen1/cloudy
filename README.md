@@ -6,8 +6,8 @@
 
 **原生、轻量的第三方网易云音乐桌面客户端**
 
-[![最新版本](https://img.shields.io/github/v/release/nya-owo/cloudy?label=%E6%9C%80%E6%96%B0%E7%89%88%E6%9C%AC&color=e0606a)](https://github.com/nya-owo/cloudy/releases/latest)
-[![下载量](https://img.shields.io/github/downloads/nya-owo/cloudy/total?label=%E4%B8%8B%E8%BD%BD&color=e0606a)](https://github.com/nya-owo/cloudy/releases)
+[![最新版本](https://img.shields.io/github/v/release/TonySen1/cloudy?label=%E6%9C%80%E6%96%B0%E7%89%88%E6%9C%AC&color=e0606a)](https://github.com/TonySen1/cloudy/releases/latest)
+[![下载量](https://img.shields.io/github/downloads/TonySen1/cloudy/total?label=%E4%B8%8B%E8%BD%BD&color=e0606a)](https://github.com/TonySen1/cloudy/releases)
 [![Stars](https://img.shields.io/github/stars/nya-owo/cloudy?label=Stars&color=e0606a)](https://github.com/nya-owo/cloudy/stargazers)
 ![平台](https://img.shields.io/badge/Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-555)
 [![许可证](https://img.shields.io/badge/license-AGPL--3.0-555)](LICENSE)
@@ -16,7 +16,7 @@
 
 <img src="docs/media/demo-nowplaying.webp" width="860" alt="正在播放页：丝绸背景随封面变色，歌词逐字点亮">
 
-<sub><a href="https://github.com/nya-owo/cloudy/raw/main/docs/media/demo.mp4">下载 24 秒演示视频</a>（无声，7.5 MB）</sub>
+<sub><a href="https://github.com/TonySen1/cloudy/raw/main/docs/media/demo.mp4">下载 24 秒演示视频</a>（无声，7.5 MB）</sub>
 
 </div>
 
@@ -143,7 +143,7 @@ Cloudy 由 nya 维护，基于 [egoist/mygo-cloudmusic](https://github.com/egois
 
 ## 下载
 
-到 [Releases](https://github.com/nya-owo/cloudy/releases/latest) 下载，安装包排在文件列表最前面。amd64 是 x64 / Intel，arm64 是 ARM64 / Apple 芯片。
+到 [Releases](https://github.com/TonySen1/cloudy/releases/latest) 下载，安装包排在文件列表最前面。amd64 是 x64，本仓库目前只发布 Windows 构建；macOS 与 Linux 的安装包见[上游的 Releases](https://github.com/nya-owo/cloudy/releases/latest)。
 
 | 系统 | 文件 | 状态 |
 |---|---|---|
